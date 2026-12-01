@@ -48,6 +48,10 @@ Add a module: copy a module directory, change the SQL in its four method files a
 - `GET` without `id` returns all rows; `PUT ?id=` is a full update (send every editable field); `DELETE ?id=` returns `[{ id }]`.
 - Every SQL statement is written out in its method file, with `$1, $2...` parameters (never string-built from input).
 
+## Routes in the database
+
+All routes in the table below are already inserted into `nacl."Routes"` with POST / GET / PUT / DELETE in `nacl."Route_Methods"`, granted to the **Developer** role (`000_rebuild_all.sql`, migration `005`). The API does not check them yet.
+
 ## Not yet
 
 - Login, JWT and role-permission checks.
