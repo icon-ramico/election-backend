@@ -6,7 +6,7 @@ Express 5 REST API (ES modules, Joi validation, node-postgres). **Dimension tabl
 
 ```text
 cd backend
-cp .env.example .env      # fill in APPPORT and the PG* settings
+cp .env.example .env      # fill in HTTP_PORT (6300) and the PG_* settings
 npm install
 npm run dev               # or: npm start
 ```
@@ -22,7 +22,7 @@ src/
     app.js               createApp(): settings, JSON parser, modules, 404 + error handler
     modules.js           list of modules to register (one import per module)
     queries.js           shared query-string schemas (none / optional id / required id)
-    db.js                pg Pool (PG* settings from .env)
+    db.js                pg Pool (PG_HOST, PG_USER, ... from .env)
     respond.js           ok() / fail() response envelopes
     errors.js            404 + central error handler (pg error codes → 400/409)
     validators.js        shared Joi building blocks (ids, names, colors, Jordan coordinates)

@@ -1,20 +1,27 @@
-import 'dotenv/config';
-import { createApp } from './utils/app.js';
+import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
 
-const APPPORT = process.env.APPPORT ?? 3000;
+// Load .env by path, so it works whatever folder the process starts in:
+// backend/.env first (if present), then the repository root .env (the project's main one).
+// A variable already set is never overwritten.
+dotenv.config({ path: [fileURLToPath(new URL('../.env', import.meta.url)), fileURLToPath(new URL('../../.env', import.meta.url))] });
+
+const { createApp } = await import('./utils/app.js');
+
+const HTTP_PORT = process.env.HTTP_PORT ?? 6300;
 
 const app = createApp();
 
-app.listen(APPPORT, err => {
+app.listen(HTTP_PORT, err => {
   if (err) {
-    console.error('Cannot listen on port %s: %s', APPPORT, err.code === 'EADDRINUSE' ? 'already in use (is another instance running?)' : err.message);
+    console.error('Cannot listen on port %s: %s', HTTP_PORT, err.code === 'EADDRINUSE' ? 'already in use (is another instance running?)' : err.message);
     process.exit(1);
   }
 
   if (typeof process.send === 'function') process.send('ready');
 
   console.clear();
-  console.log('Server started on port %s', APPPORT);
+  console.log('Server started on port %s', HTTP_PORT);
 
   const { stack } = app.router;
 
