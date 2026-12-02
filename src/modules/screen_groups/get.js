@@ -22,7 +22,6 @@ export default app => {
            ORDER BY sort_order, id`
         );
 
-    if (value.id && rows.length === 0) return fail(res, 404, 'Screen group not found.', 'Not found');
     return ok(res, 'Screen group', 'retrieved', rows);
   });
 };

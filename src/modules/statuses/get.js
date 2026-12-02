@@ -22,7 +22,6 @@ export default app => {
            ORDER BY status_group_id, sort_order, id`
         );
 
-    if (value.id && rows.length === 0) return fail(res, 404, 'Status not found.', 'Not found');
     return ok(res, 'Status', 'retrieved', rows);
   });
 };

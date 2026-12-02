@@ -22,7 +22,6 @@ export default app => {
            ORDER BY id`
         );
 
-    if (value.id && rows.length === 0) return fail(res, 404, 'Allocation type not found.', 'Not found');
     return ok(res, 'Allocation type', 'retrieved', rows);
   });
 };

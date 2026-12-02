@@ -22,7 +22,6 @@ export default app => {
            ORDER BY id`
         );
 
-    if (value.id && rows.length === 0) return fail(res, 404, 'Contact type not found.', 'Not found');
     return ok(res, 'Contact type', 'retrieved', rows);
   });
 };

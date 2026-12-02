@@ -45,16 +45,24 @@ Add a module: copy a module directory, change the SQL in its four method files a
 - Every response is an envelope; `data` is always an array:
   - success: `{ success: true, row_count, message, data }`
   - failure: `{ success: false, message, Error }` (400 invalid, 404 not found, 409 conflict, 500 server)
-- `GET` without `id` returns all rows; `PUT ?id=` is a full update (send every editable field); `DELETE ?id=` returns `[{ id }]`.
+- `GET` without `id` returns all rows; `GET ?id=` with an unknown id returns an empty array (200, no error); `PUT ?id=` is a full update (send every editable field); `DELETE ?id=` returns `[{ id }]`.
 - Every SQL statement is written out in its method file, with `$1, $2...` parameters (never string-built from input).
 
 ## Routes in the database
 
 All routes in the table below are already inserted into `nacl."Routes"` with POST / GET / PUT / DELETE in `nacl."Route_Methods"`, granted to the **Developer** role (`000_rebuild_all.sql`, migration `005`). The API does not check them yet.
 
+## Auth
+
+- `POST /REST/users/login` (public) `{ email, password }` → bare JWT `{ user_id, role_id }` in the `TOKEN_KEY` response header, `is_logged_in = true`.
+- Every other route needs that token in the `TOKEN_KEY` request header (`src/utils/middlewares/auth.js`; public list in `middlewares/public_routes/`).
+- `POST /REST/users/logout` → `is_logged_in = false`. `POST /REST/users/reset_password` `{ current_password, new_password }`.
+- Users responses never include `password_hash` or `is_logged_in` (`users.scope.js`).
+
 ## Not yet
 
-- Login, JWT and role-permission checks.
+- Role-permission checks (nacl."Role_Permissions").
+- `users` routes in nacl."Routes" (needs a migration).
 - Action logging (`nacl."Action_Logs"`).
 - Until then, `POST /REST/areas` takes `created_by` in the body; later it comes from the JWT.
 

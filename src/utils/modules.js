@@ -8,6 +8,7 @@ import statusGroups from '../modules/status_groups/index.js';
 import statuses from '../modules/statuses/index.js';
 import allocationTypes from '../modules/allocation_types/index.js';
 import areas from '../modules/areas/index.js';
+import users from '../modules/users/index.js';
 
 const modules = [
   screenGroups,
@@ -19,6 +20,7 @@ const modules = [
   statuses,
   allocationTypes,
   areas,
+  users,
 ];
 
 export function registerModules(app) {

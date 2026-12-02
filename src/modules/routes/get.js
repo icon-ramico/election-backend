@@ -22,7 +22,6 @@ export default app => {
            ORDER BY name`
         );
 
-    if (value.id && rows.length === 0) return fail(res, 404, 'Route not found.', 'Not found');
     return ok(res, 'Route', 'retrieved', rows);
   });
 };
