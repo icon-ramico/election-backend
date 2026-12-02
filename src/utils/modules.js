@@ -10,6 +10,15 @@ import allocationTypes from '../modules/allocation_types/index.js';
 import areas from '../modules/areas/index.js';
 import users from '../modules/users/index.js';
 import documents from '../modules/documents/index.js';
+import userContacts from '../modules/user_contacts/index.js';
+import tasks from '../modules/tasks/index.js';
+import booklets from '../modules/booklets/index.js';
+import bookletMovements from '../modules/booklet_movements/index.js';
+import staff from '../modules/staff/index.js';
+import allocations from '../modules/allocations/index.js';
+import expenses from '../modules/expenses/index.js';
+import electionDayReports from '../modules/election_day_reports/index.js';
+import incidents from '../modules/incidents/index.js';
 
 const modules = [
   screenGroups,
@@ -23,6 +32,15 @@ const modules = [
   areas,
   users,
   documents,
+  userContacts,
+  tasks,
+  booklets,
+  bookletMovements,
+  staff,
+  allocations,
+  expenses,
+  electionDayReports,
+  incidents,
 ];
 
 export function registerModules(app) {

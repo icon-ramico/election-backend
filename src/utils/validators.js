@@ -11,3 +11,7 @@ export const screenPath = Joi.string().trim().pattern(/^\/[a-z0-9/-]*$/);
 // Jordan only: coordinates inside Jordan's bounding box.
 export const latitude = Joi.number().min(29.1).max(33.4).precision(6);
 export const longitude = Joi.number().min(34.9).max(39.4).precision(6);
+
+// Bulk POST: always an array, 1-500 rows (.claude/commands/rest.md, "Bulk insert").
+export const bulk = item => Joi.array().items(item).min(1).max(500);
+export const isoDate = Joi.date().iso().raw(); // keeps 'YYYY-MM-DD' as sent
