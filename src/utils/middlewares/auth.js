@@ -2,11 +2,13 @@ import jwt from 'jsonwebtoken';
 import { pool } from '../db.js';
 import { fail } from '../respond.js';
 import { isPublic } from './public_routes/index.js';
+import { startActionLog } from '../actionLog.js';
 
 const { JsonWebTokenError, TokenExpiredError } = jwt;
 
 // Verifies the bare token sent in the TOKEN_KEY header (no "Bearer" scheme).
-// On success: req.user = { user_id, role_id } (both parsed with radix 10).
+// On success: req.user = { user_id, role_id } (both parsed with radix 10), and the call is
+// queued for nacl."Action_Logs" (utils/actionLog.js).
 function verifyToken(req, res, next) {
   if (isPublic(req)) return next();
 
@@ -21,6 +23,7 @@ function verifyToken(req, res, next) {
     if (Number.isNaN(user_id) || Number.isNaN(role_id)) return fail(res, 401, 'Unauthorized.', 'Invalid token payload');
 
     req.user = { user_id, role_id };
+    startActionLog(req, res, routeName(req.path)); // logged even if the permission check refuses (403)
     return next();
   } catch (err) {
     // TokenExpiredError extends JsonWebTokenError, so check it first.

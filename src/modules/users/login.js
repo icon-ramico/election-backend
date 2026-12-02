@@ -5,6 +5,7 @@ import { ok, fail } from '../../utils/respond.js';
 import { noQuery } from '../../utils/queries.js';
 import { loginBody } from './users.schema.js';
 import { usersScope } from './users.scope.js';
+import { logLogin } from '../../utils/actionLog.js';
 
 // POST /REST/users/login   body: { email, password }   (public — see middlewares/public_routes)
 // Sets is_logged_in = true and returns the bare JWT in the TOKEN_KEY response header.
@@ -64,6 +65,7 @@ export default app => {
       expiresIn: process.env.JWT_EXPIRATION,
     });
 
+    logLogin(user.id); // nacl."User_Logins" (login is public, so it is not in Action_Logs)
     res.set(process.env.TOKEN_KEY, token);
     return ok(res, 'User', 'logged in', rows);
   });

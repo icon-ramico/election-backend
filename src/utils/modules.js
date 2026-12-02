@@ -19,6 +19,8 @@ import allocations from '../modules/allocations/index.js';
 import expenses from '../modules/expenses/index.js';
 import electionDayReports from '../modules/election_day_reports/index.js';
 import incidents from '../modules/incidents/index.js';
+import actionLogs from '../modules/action_logs/index.js';
+import userLogins from '../modules/user_logins/index.js';
 
 const modules = [
   screenGroups,
@@ -41,6 +43,8 @@ const modules = [
   expenses,
   electionDayReports,
   incidents,
+  actionLogs,
+  userLogins,
 ];
 
 export function registerModules(app) {
