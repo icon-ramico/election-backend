@@ -59,6 +59,10 @@ All routes in the table below are already inserted into `nacl."Routes"` with POS
 - `POST /REST/users/logout` → `is_logged_in = false`. `POST /REST/users/reset_password` `{ current_password, new_password }`.
 - Users responses never include `password_hash` or `is_logged_in` (`users.scope.js`).
 
+## Documents (MinIO)
+
+- `POST /REST/documents` (form-data `file`), `GET /REST/documents[?id=]`, `GET /REST/documents/document_url?id=` (presigned link), `DELETE /REST/documents?id=`. See `notes/Documents API.md`.
+
 ## Not yet
 
 - Role-permission checks (nacl."Role_Permissions").

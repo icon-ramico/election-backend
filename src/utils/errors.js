@@ -10,6 +10,12 @@ export function notFound(req, res) {
 export function errorHandler(err, req, res, next) {
   if (err.type === 'entity.parse.failed') return fail(res, 400, 'Invalid request.', 'Malformed JSON body');
 
+  // multer (file uploads)
+  if (err.name === 'MulterError') {
+    if (err.code === 'LIMIT_FILE_SIZE') return fail(res, 413, 'File too large.', 'File exceeds S3_FILE_SIZE_LIMIT');
+    return fail(res, 400, 'Invalid upload.', err.code === 'LIMIT_UNEXPECTED_FILE' ? 'Send one file in the "file" field' : err.message);
+  }
+
   switch (err.code) {
     case '23505':
       return fail(res, 409, 'Already exists.', `Duplicate value (${err.constraint ?? 'unique'})`);
