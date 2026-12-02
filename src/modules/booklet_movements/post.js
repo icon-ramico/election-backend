@@ -1,3 +1,5 @@
+import { staffScope, staffAllowed } from '../../utils/scope.js';
+import { pool } from '../../utils/db.js';
 import { ok, fail } from '../../utils/respond.js';
 import { noQuery } from '../../utils/queries.js';
 import { withTransaction } from '../../utils/transaction.js';
@@ -17,6 +19,14 @@ export default app => {
 
     const { error, value } = createBody.validate(req.body ?? []);
     if (error) return fail(res, 400, 'Invalid request.', error.message);
+
+    // Scoped roles may move only booklets they hold, and hand over only inside their scope.
+    const scope = await staffScope(req);
+    if (scope !== null) {
+      const held = await pool.query(`SELECT count(*)::int AS n FROM campaign."Booklets" WHERE id = ANY($1::int[]) AND staff_id = ANY($2::int[])`, [value.map((m) => m.booklet_id), scope]);
+      if (held.rows[0].n !== new Set(value.map((m) => m.booklet_id)).size) return fail(res, 403, 'Forbidden.', 'Booklet outside your scope');
+      if (!(await staffAllowed(req, value.filter((m) => m.to_staff_id != null).map((m) => m.to_staff_id)))) return fail(res, 403, 'Forbidden.', 'Staff member outside your scope');
+    }
 
     const bookletIds = value.map(m => m.booklet_id);
 

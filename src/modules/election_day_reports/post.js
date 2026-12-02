@@ -1,3 +1,4 @@
+import { staffScope, staffAllowed, rowAllowed } from '../../utils/scope.js';
 import { pool } from '../../utils/db.js';
 import { ok, fail } from '../../utils/respond.js';
 import { noQuery } from '../../utils/queries.js';
@@ -12,6 +13,7 @@ export default app => {
 
     const { error, value } = body.validate(req.body ?? {});
     if (error) return fail(res, 400, 'Invalid request.', error.message);
+    if (!(await staffAllowed(req, [value.staff_id]))) return fail(res, 403, 'Forbidden.', 'Staff member outside your scope');
 
     if (!(await statusesInGroup(pool, [value.status_id], 'Election Day')))
       return fail(res, 400, 'Invalid value.', 'status_id must be a Election Day status');

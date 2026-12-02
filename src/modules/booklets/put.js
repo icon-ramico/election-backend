@@ -1,3 +1,4 @@
+import { staffScope, staffAllowed, rowAllowed } from '../../utils/scope.js';
 import { pool } from '../../utils/db.js';
 import { ok, fail } from '../../utils/respond.js';
 import { idQuery } from '../../utils/queries.js';
@@ -12,6 +13,8 @@ export default app => {
 
     const { error, value } = updateBody.validate(req.body ?? {});
     if (error) return fail(res, 400, 'Invalid request.', error.message);
+    if (!(await rowAllowed(req, 'campaign."Booklets"', 'staff_id = ANY($2)', q.value.id))) return fail(res, 404, 'Booklet not found.', 'Not found');
+    if (value.staff_id != null && !(await staffAllowed(req, [value.staff_id]))) return fail(res, 403, 'Forbidden.', 'Staff member outside your scope');
 
     const problem = await checkStatuses(pool, [value]);
     if (problem) return fail(res, 400, 'Invalid value.', problem);

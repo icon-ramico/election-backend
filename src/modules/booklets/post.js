@@ -1,3 +1,4 @@
+import { staffScope, staffAllowed, rowAllowed } from '../../utils/scope.js';
 import { ok, fail } from '../../utils/respond.js';
 import { noQuery } from '../../utils/queries.js';
 import { withTransaction } from '../../utils/transaction.js';
@@ -13,6 +14,7 @@ export default app => {
 
     const { error, value } = createBody.validate(req.body ?? []);
     if (error) return fail(res, 400, 'Invalid request.', error.message);
+    if (!(await staffAllowed(req, value.map((r) => r.staff_id)))) return fail(res, 403, 'Forbidden.', 'Staff member outside your scope');
 
     const result = await withTransaction(async db => {
       const problem = await checkStatuses(db, value);

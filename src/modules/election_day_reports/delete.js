@@ -1,3 +1,4 @@
+import { staffScope, staffAllowed, rowAllowed } from '../../utils/scope.js';
 import { pool } from '../../utils/db.js';
 import { ok, fail } from '../../utils/respond.js';
 import { idQuery } from '../../utils/queries.js';
@@ -7,6 +8,7 @@ export default app => {
   app.delete('/REST/election_day_reports', async (req, res) => {
     const q = idQuery.validate(req.query);
     if (q.error) return fail(res, 400, 'Invalid request.', q.error.message);
+    if (!(await rowAllowed(req, 'campaign."Election_Day_Reports"', 'staff_id = ANY($2)', q.value.id))) return fail(res, 404, 'Election day report not found.', 'Not found');
 
     const { rows } = await pool.query(
       `DELETE FROM campaign."Election_Day_Reports"

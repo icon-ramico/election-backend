@@ -1,3 +1,4 @@
+import { staffScope, staffAllowed, rowAllowed } from '../../utils/scope.js';
 import { pool } from '../../utils/db.js';
 import { ok, fail } from '../../utils/respond.js';
 import { idQuery } from '../../utils/queries.js';
@@ -12,6 +13,8 @@ export default app => {
 
     const { error, value } = body.validate(req.body ?? {});
     if (error) return fail(res, 400, 'Invalid request.', error.message);
+    if (!(await rowAllowed(req, 'campaign."Expenses"', 'allocation_id IN (SELECT a.id FROM campaign."Allocations" a WHERE a.staff_id = ANY($2))', q.value.id))) return fail(res, 404, 'Expense not found.', 'Not found');
+    if (!(await rowAllowed(req, 'campaign."Allocations"', 'staff_id = ANY($2)', value.allocation_id))) return fail(res, 403, 'Forbidden.', 'Allocation outside your scope');
 
     if (!(await statusesInGroup(pool, [value.status_id], 'Expense')))
       return fail(res, 400, 'Invalid value.', 'status_id must be a Expense status');

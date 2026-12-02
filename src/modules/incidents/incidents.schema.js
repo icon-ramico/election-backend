@@ -8,3 +8,8 @@ export const body = Joi.object({
   status_id: id.required(),
   description: Joi.string().trim().min(1).max(2000).required(),
 });
+
+// PATCH (resolve): only the note; status, resolved_by and resolved_at are set by the API.
+export const resolveBody = Joi.object({
+  resolution: Joi.string().trim().min(1).max(2000).required(),
+});

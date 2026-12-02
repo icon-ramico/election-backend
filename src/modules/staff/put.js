@@ -1,3 +1,4 @@
+import { staffScope, staffAllowed, rowAllowed } from '../../utils/scope.js';
 import { pool } from '../../utils/db.js';
 import { ok, fail } from '../../utils/respond.js';
 import { idQuery } from '../../utils/queries.js';
@@ -12,6 +13,7 @@ export default app => {
 
     const { error, value } = body.validate(req.body ?? {});
     if (error) return fail(res, 400, 'Invalid request.', error.message);
+    if (!(await rowAllowed(req, 'campaign."Staff"', 'id = ANY($2)', q.value.id))) return fail(res, 404, 'Staff member not found.', 'Not found');
 
     if (!(await statusesInGroup(pool, [value.status_id], 'Staff')))
       return fail(res, 400, 'Invalid value.', 'status_id must be a Staff status');

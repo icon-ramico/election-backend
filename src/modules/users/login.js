@@ -8,7 +8,7 @@ import { usersScope } from './users.scope.js';
 
 // POST /REST/users/login   body: { email, password }   (public — see middlewares/public_routes)
 // Sets is_logged_in = true and returns the bare JWT in the TOKEN_KEY response header.
-// data[0] also carries role_name and role_name_ar.
+// data[0] also carries role_name, role_name_ar, data_scope, landing_path and screens [{ path, name, name_ar, group_name, group_name_ar }].
 // Logging in again issues a fresh token (new iat, new expiry).
 // The email is matched case-insensitively: Joi lowercases it, the query compares lower(email).
 export default app => {
@@ -40,14 +40,25 @@ export default app => {
     );
 
     const iat = Math.floor(Date.now() / 1000); // Unix time, seconds
-    // Role names for the UI (other roles cannot read /REST/roles).
+    // Role details for the UI (other roles cannot read /REST/roles): names, data scope,
+    // landing screen and the screens the menu may show (nacl."Role_Screens", migration 012).
     const role = await pool.query(
-      `SELECT name AS role_name, name_ar AS role_name_ar
-       FROM nacl."Roles"
-       WHERE id = $1`,
+      `SELECT r.name AS role_name, r.name_ar AS role_name_ar, r.data_scope, s.path AS landing_path
+       FROM nacl."Roles" r
+       JOIN nacl."Screens" s ON s.id = r.screen_id
+       WHERE r.id = $1`,
       [user.role_id]
     );
-    rows[0] = { ...rows[0], ...role.rows[0] };
+    const screens = await pool.query(
+      `SELECT s.path, s.name, s.name_ar, g.name AS group_name, g.name_ar AS group_name_ar
+       FROM nacl."Role_Screens" rs
+       JOIN nacl."Screens" s       ON s.id = rs.screen_id
+       JOIN nacl."Screen_Groups" g ON g.id = s.screen_group_id
+       WHERE rs.role_id = $1
+       ORDER BY g.sort_order, s.sort_order, s.id`,
+      [user.role_id]
+    );
+    rows[0] = { ...rows[0], ...role.rows[0], screens: screens.rows };
 
     const token = jwt.sign({ user_id: user.id, role_id: user.role_id, iat }, process.env.JWT_SECRET, {
       expiresIn: process.env.JWT_EXPIRATION,

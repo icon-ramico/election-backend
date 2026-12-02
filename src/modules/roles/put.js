@@ -3,7 +3,7 @@ import { ok, fail } from '../../utils/respond.js';
 import { idQuery } from '../../utils/queries.js';
 import { createBody } from './roles.schema.js';
 
-// PUT /REST/roles?id=5   body: { screen_id, name, name_ar }
+// PUT /REST/roles?id=5   body: { screen_id, name, name_ar, data_scope }
 export default app => {
   app.put('/REST/roles', async (req, res) => {
     const q = idQuery.validate(req.query);
@@ -14,12 +14,13 @@ export default app => {
 
     const { rows } = await pool.query(
       `UPDATE nacl."Roles"
-       SET screen_id = COALESCE($1, (SELECT id FROM nacl."Screens" WHERE path = '/overview')),
+       SET screen_id = COALESCE($1, (SELECT id FROM nacl."Screens" WHERE path = '/')),
            name = $2,
-           name_ar = $3
-       WHERE id = $4
-       RETURNING id, screen_id, name, name_ar`,
-      [value.screen_id ?? null, value.name ?? null, value.name_ar ?? null, q.value.id]
+           name_ar = $3,
+           data_scope = $4
+       WHERE id = $5
+       RETURNING id, screen_id, name, name_ar, data_scope`,
+      [value.screen_id ?? null, value.name ?? null, value.name_ar ?? null, value.data_scope, q.value.id]
     );
 
     if (rows.length === 0) return fail(res, 404, 'Role not found.', 'Not found');

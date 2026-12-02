@@ -1,7 +1,8 @@
 import Joi from 'joi';
 import { id, name } from '../../utils/validators.js';
 
-const email = Joi.string().trim().lowercase().email().max(254);
+// tlds: false — accept any domain ending (e.g. internal .test / .demo logins), not only the IANA list.
+const email = Joi.string().trim().lowercase().email({ tlds: { allow: false } }).max(254);
 const password = Joi.string().min(8).max(72); // bcrypt only uses the first 72 bytes
 
 export const createBody = Joi.object({

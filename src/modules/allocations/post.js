@@ -1,3 +1,4 @@
+import { staffScope, staffAllowed, rowAllowed } from '../../utils/scope.js';
 import { pool } from '../../utils/db.js';
 import { ok, fail } from '../../utils/respond.js';
 import { noQuery } from '../../utils/queries.js';
@@ -11,6 +12,7 @@ export default app => {
 
     const { error, value } = body.validate(req.body ?? {});
     if (error) return fail(res, 400, 'Invalid request.', error.message);
+    if (!(await staffAllowed(req, [value.staff_id]))) return fail(res, 403, 'Forbidden.', 'Staff member outside your scope');
 
     const { rows } = await pool.query(
       `INSERT INTO campaign."Allocations" (staff_id, allocation_type_id, amount, created_by)

@@ -11,13 +11,13 @@ export default app => {
 
     const { rows } = value.id
       ? await pool.query(
-          `SELECT id, screen_id, name, name_ar
+          `SELECT id, screen_id, name, name_ar, data_scope
            FROM nacl."Roles"
            WHERE id = $1`,
           [value.id]
         )
       : await pool.query(
-          `SELECT id, screen_id, name, name_ar
+          `SELECT id, screen_id, name, name_ar, data_scope
            FROM nacl."Roles"
            ORDER BY id`
         );
