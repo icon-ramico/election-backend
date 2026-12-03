@@ -1,6 +1,6 @@
 # ECMS backend
 
-Express 5 REST API (ES modules, Joi validation, node-postgres). **Dimension tables only** for now; fact tables (tasks, booklets, expenses, ...) are added one by one later.
+Express 5 REST API (ES modules, Joi validation, node-postgres): lookups, users and auth, documents, field operations (staff, tasks, booklets, allocations, expenses, election day, incidents) and logs.
 
 ## Run
 
@@ -11,7 +11,7 @@ npm install
 npm run dev               # or: npm start
 ```
 
-Requires Node.js 20.11+ and a database built with `db/migrations/000_rebuild_all.sql`. The API connects as the **`elector`** role (CRUD only, granted by the schema scripts / migration 004).
+Requires Node.js 20.11+ and a database built with `000_rebuild_all.sql`. The database scripts (schemas, migrations, seed) are **not in this repo**: they are kept in the project workspace (`db/`), outside both repos. The API connects as the **`elector`** role (CRUD only, granted by the schema scripts / migration 004).
 
 ## Structure
 
@@ -50,7 +50,7 @@ Add a module: copy a module directory, change the SQL in its four method files a
 
 ## Routes in the database
 
-All routes in the table below are already inserted into `nacl."Routes"` with POST / GET / PUT / DELETE in `nacl."Route_Methods"`, granted to the **Developer** role (`000_rebuild_all.sql`, migration `005`). The API does not check them yet.
+Every route below is in `nacl."Routes"` with its methods in `nacl."Route_Methods"`, granted per role in `nacl."Role_Permissions"` (migrations 005–015). `checkPermission` enforces them (403 otherwise), and `nacl."Roles".data_scope` limits rows to `all` / `team` / `own`.
 
 ## Auth
 
@@ -63,12 +63,14 @@ All routes in the table below are already inserted into `nacl."Routes"` with POS
 
 - `POST /REST/documents` (form-data `file`), `GET /REST/documents[?id=]`, `GET /REST/documents/document_url?id=` (presigned link), `DELETE /REST/documents?id=`. See `notes/Documents API.md`.
 
-## Not yet
+## Logging
 
-- Role-permission checks (nacl."Role_Permissions").
-- `users` routes in nacl."Routes" (needs a migration).
-- Action logging (`nacl."Action_Logs"`).
-- Until then, `POST /REST/areas` takes `created_by` in the body; later it comes from the JWT.
+- Every request with a valid token writes one row to `nacl."Action_Logs"` (passwords, tokens and secrets masked); a successful login writes `nacl."User_Logins"`.
+- Read them with `GET /REST/action_logs` and `GET /REST/user_logins` (Developer, System Admin).
+
+## Known gaps
+
+- `POST /REST/areas` still takes `created_by` in the body instead of reading it from the token.
 
 ## Routes
 
@@ -83,3 +85,20 @@ All routes in the table below are already inserted into `nacl."Routes"` with POS
 | /REST/screens            | ✓    | ✓   | ✓   | ✓      |       |
 | /REST/status_groups      | ✓    | ✓   | ✓   | ✓      |       |
 | /REST/statuses           | ✓    | ✓   | ✓   | ✓      |       |
+| /REST/users              | ✓    | ✓   | ✓   | ✓      |       |
+| /REST/users/login        | ✓ (public) |  |   |        |       |
+| /REST/users/logout       | ✓    |     |     |        |       |
+| /REST/users/reset_password | ✓  |     |     |        |       |
+| /REST/user_contacts      | ✓ (bulk replace) | ✓ |  | ✓ |      |
+| /REST/documents          | ✓    | ✓   |     | ✓      |       |
+| /REST/documents/document_url |  | ✓   |     |        |       |
+| /REST/staff              | ✓    | ✓   | ✓   | ✓      |       |
+| /REST/allocations        | ✓    | ✓   | ✓   | ✓      |       |
+| /REST/expenses           | ✓    | ✓   | ✓   | ✓      |       |
+| /REST/tasks              | ✓ (bulk) | ✓ | ✓ | ✓      |       |
+| /REST/booklets           | ✓ (bulk) | ✓ | ✓ | ✓      |       |
+| /REST/booklet_movements  | ✓ (bulk) | ✓ |   |        |       |
+| /REST/election_day_reports | ✓  | ✓   | ✓   | ✓      |       |
+| /REST/incidents          | ✓    | ✓   | ✓   | ✓      | ✓ (resolve) |
+| /REST/action_logs        |      | ✓   |     |        |       |
+| /REST/user_logins        |      | ✓   |     |        |       |
